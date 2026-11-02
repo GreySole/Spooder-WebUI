@@ -16,6 +16,8 @@ import {
   useReinstallPluginMutation,
   useSavePluginSettingsMutation,
   useSetPluginDevModeMutation,
+  useSetPluginPublicMutation,
+  useGetPluginPublicQuery,
   useSetPluginEnabledMutation,
   useUploadPluginAssetsMutation,
   useUploadPluginIconMutation,
@@ -75,6 +77,20 @@ export default function usePlugins() {
       return setPluginEnabledMutation({ pluginName, isEnabled });
     }
     return { setPluginEnabled, isLoading, isSuccess, error };
+  }
+
+  function getSetPluginPublic() {
+    const [setPluginPublicMutation, { isLoading, isSuccess, error }] =
+      useSetPluginPublicMutation();
+    function setPluginPublic(pluginName: string, enabled: boolean) {
+      return setPluginPublicMutation({ pluginName, enabled });
+    }
+    return { setPluginPublic, isLoading, isSuccess, error };
+  }
+
+  function getPluginPublic(pluginName: string) {
+    const { isLoading, error, data, refetch } = useGetPluginPublicQuery(pluginName);
+    return { isLoading, error, data, refetch };
   }
 
   function getSetPluginDevMode() {
@@ -236,6 +252,8 @@ export default function usePlugins() {
     getDeletePlugin,
     getSetPluginEnabled,
     getSetPluginDevMode,
+    getSetPluginPublic,
+    getPluginPublic,
     getDeletePluginAsset,
     getExportPlugin,
     getRefreshPlugin,

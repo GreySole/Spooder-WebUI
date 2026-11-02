@@ -23,6 +23,7 @@ import {
 import PageCircleLoader from '../common/input/general/PageCircleLoader';
 import OverlayCanvas from './overlayTab/OverlayCanvas';
 import OverlayLayerList from './overlayTab/OverlayLayerList';
+import OverlayPublicAccess from './overlayTab/OverlayPublicAccess';
 import {
   GraphSidePanel,
   MenuCategory,
@@ -398,6 +399,7 @@ export default function OverlayTab() {
             />
           </Columns>
           <TypeFace fontSize="medium">Overlay URL: {layoutUrl}</TypeFace>
+          <OverlayPublicAccess layout={layout} />
         </Stack>
         <TypeFace fontSize="medium">
           Add plugin overlays and widgets as layers, drag a layer to position it, and use its corner handle to resize. Boxes snap to center,

@@ -16,6 +16,7 @@ import {
 } from '@spooder/webui-component-library';
 import usePlugins from '../../../app/hooks/usePlugins';
 import { usePluginContext } from './context/PluginTabFormContext';
+import PluginPublicAccess from './PluginPublicAccess';
 
 interface PluginInfoViewProps {
   pluginName: string;
@@ -128,6 +129,9 @@ export default function PluginInfoView(props: PluginInfoViewProps) {
           <TypeFace fontSize='medium'>{plugin.description}</TypeFace>
         </Stack>
         {dependenciesElement}
+        {plugin.hasOverlay || plugin.hasUtility ? (
+          <PluginPublicAccess pluginName={pluginName} />
+        ) : null}
         <BoolSwitch
           label='Enabled'
           value={isEnabled}

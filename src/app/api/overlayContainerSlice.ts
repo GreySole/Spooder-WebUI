@@ -61,10 +61,19 @@ export interface OverlayContainerConfig {
   eventKeys: { [eventName: string]: string[] };
 }
 
+// Public-serving state of one layout, from /overlay_container/layout_public.
+export interface OverlayLayoutPublic {
+  enabled: boolean;
+  /** False until an external handle (Motherwolf, ngrok, manual) has a public URL up. */
+  publicHostingAvailable: boolean;
+  /** The master overlay URL with its key, once enabled and hosting is up. */
+  url: string;
+}
+
 export const overlayContainerApi = createApi({
   reducerPath: 'overlayContainerApi',
   baseQuery: fetchBaseQuery({ baseUrl: window.location.origin + '/overlay_container' }),
-  tagTypes: ['OverlayContainer', 'OverlayLayouts'],
+  tagTypes: ['OverlayContainer', 'OverlayLayouts', 'OverlayLayoutPublic'],
   endpoints: (builder) => ({
     getOverlayContainerConfig: builder.query<OverlayContainerConfig, string>({
       query: (layout) => `/config?layout=${encodeURIComponent(layout)}`,
@@ -73,6 +82,17 @@ export const overlayContainerApi = createApi({
     getOverlayLayouts: builder.query<{ layouts: string[] }, void>({
       query: () => '/layouts',
       providesTags: ['OverlayLayouts'],
+    }),
+    getOverlayLayoutPublic: builder.query<OverlayLayoutPublic, string>({
+      query: (layout) => `/layout_public?layout=${encodeURIComponent(layout)}`,
+      providesTags: (_result, _error, layout) => [{ type: 'OverlayLayoutPublic', id: layout }],
+    }),
+    setOverlayLayoutPublic: builder.mutation<
+      { status: string },
+      { layout: string; enabled: boolean }
+    >({
+      query: (body) => ({ url: '/set_layout_public', method: 'post', body }),
+      invalidatesTags: (_result, _error, { layout }) => [{ type: 'OverlayLayoutPublic', id: layout }],
     }),
     // Saving under a name that doesn't exist yet creates that layout.
     saveOverlayContainerConfig: builder.mutation<
@@ -91,7 +111,7 @@ export const overlayContainerApi = createApi({
     }),
     renameOverlayLayout: builder.mutation<{ status: string; layout: string }, { from: string; to: string }>({
       query: (body) => ({ url: '/rename', method: 'post', body }),
-      invalidatesTags: ['OverlayContainer', 'OverlayLayouts'],
+      invalidatesTags: ['OverlayContainer', 'OverlayLayouts', 'OverlayLayoutPublic'],
     }),
     deleteOverlayLayout: builder.mutation<{ status: string }, { layout: string }>({
       query: (body) => ({ url: '/delete', method: 'post', body }),
@@ -106,4 +126,6 @@ export const {
   useSaveOverlayContainerConfigMutation,
   useRenameOverlayLayoutMutation,
   useDeleteOverlayLayoutMutation,
+  useGetOverlayLayoutPublicQuery,
+  useSetOverlayLayoutPublicMutation,
 } = overlayContainerApi;

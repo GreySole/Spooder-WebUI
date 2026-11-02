@@ -1,6 +1,15 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { KeyedObject, PluginsObject } from '../../ui/Types';
 
+/** Public-serving state for one plugin, from /plugin/get_plugin_public. */
+export interface PluginPublicInfo {
+  enabled: boolean;
+  /** False until an external handle (Motherwolf, ngrok, manual) has a public URL up. */
+  publicHostingAvailable: boolean;
+  overlayUrl: string;
+  utilityUrl: string;
+}
+
 export const pluginApi = createApi({
   reducerPath: 'pluginApi',
   baseQuery: fetchBaseQuery({ baseUrl: window.location.origin + '/plugin' }),
@@ -10,6 +19,9 @@ export const pluginApi = createApi({
     }),
     getPluginSettings: builder.query<PluginsObject, string>({
       query: (pluginName: string) => '/get_plugin_settings?plugin=' + pluginName,
+    }),
+    getPluginPublic: builder.query<PluginPublicInfo, string>({
+      query: (pluginName: string) => '/get_plugin_public?plugin=' + pluginName,
     }),
     getPluginSettingsForm: builder.query<PluginsObject, string>({
       query: (pluginName: string) => '/get_plugin_settings_form?plugin=' + pluginName,
@@ -75,6 +87,16 @@ export const pluginApi = createApi({
     setPluginEnabled: builder.mutation({
       query: (body) => ({
         url: `/set_plugin_enabled`,
+        method: 'post',
+        body: body,
+        headers: {
+          'Content-type': 'application/json; charset=UTF-8',
+        },
+      }),
+    }),
+    setPluginPublic: builder.mutation({
+      query: (body) => ({
+        url: `/set_plugin_public`,
         method: 'post',
         body: body,
         headers: {
@@ -187,6 +209,8 @@ export const {
   useDeletePluginMutation,
   useSetPluginEnabledMutation,
   useSetPluginDevModeMutation,
+  useSetPluginPublicMutation,
+  useGetPluginPublicQuery,
   useExportPluginMutation,
   useGetPluginsQuery,
   useGetPluginSettingsQuery,

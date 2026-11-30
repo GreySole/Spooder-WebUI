@@ -1,6 +1,6 @@
 {
   "name": "spooder-webui",
-  "version": "0.6.15",
+  "version": "0.6.16",
   "description": "Web interface for Spooder",
   "main": "spooder.js",
   "scripts": {
@@ -23,7 +23,7 @@
     "@fortawesome/react-fontawesome": "^0.2.6",
     "@module-federation/runtime": "^2.9.0",
     "@reduxjs/toolkit": "^2.2.5",
-    "@spooder/webui-component-library": "^0.2.0",
+    "@spooder/webui-component-library": "^0.2.5",
     "@spooder/webui-module-sdk": "^0.6.0",
     "@spooder/webui-node-graph": "^0.6.0",
     "@typescript-eslint/parser": "^5.62.0",

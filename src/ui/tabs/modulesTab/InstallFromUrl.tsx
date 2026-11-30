@@ -16,6 +16,8 @@ import { useInstallPluginFromRepoMutation } from '../../../app/api/pluginSlice';
 // anywhere. Worth being plain that nothing has reviewed what this installs.
 export default function InstallFromUrl({ onInstalled }: { onInstalled: () => void }) {
   const [url, setUrl] = useState('');
+  // Only for a private repo.
+  const [token, setToken] = useState('');
   const [installFromRepo, { isLoading }] = useInstallPluginFromRepoMutation();
   const { showSuccess, showError } = useToast();
 
@@ -23,13 +25,14 @@ export default function InstallFromUrl({ onInstalled }: { onInstalled: () => voi
     if (url.trim().length === 0) {
       return;
     }
-    const result: any = await installFromRepo({ url: url.trim(), mode: 'release' });
+    const result: any = await installFromRepo({ url: url.trim(), mode: 'release', token: token.trim() || undefined });
     if (result?.error) {
       showError(result.error.data?.message ?? 'Could not install from that repository.');
       return;
     }
     showSuccess(`Installed ${result.data?.pluginName ?? 'plugin'}.`);
     setUrl('');
+    setToken('');
     onInstalled();
   };
 
@@ -47,6 +50,11 @@ export default function InstallFromUrl({ onInstalled }: { onInstalled: () => voi
               value={url}
               onChange={(value: string) => setUrl(value)}
               placeholder="https://github.com/owner/plugin"
+            />
+            <TextInput
+              value={token}
+              onChange={(value: string) => setToken(value)}
+              placeholder="GitHub token (private repos only)"
             />
             <Button
               label={isLoading ? 'Installing…' : 'Install'}

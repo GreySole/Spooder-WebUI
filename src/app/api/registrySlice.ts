@@ -6,6 +6,9 @@ export interface RegistrySource {
   url: string;
   enabled: boolean;
   official: boolean;
+  // Whether a GitHub token is on file for a private registry. The token itself never reaches
+  // the browser.
+  hasToken?: boolean;
   fetchedAt?: string | null;
   entryCount?: number;
   error?: string | null;
@@ -26,6 +29,10 @@ export interface CatalogEntry {
   source: { id: string; name: string };
   compatible: boolean;
   installed: boolean;
+  // The folder name a plugin installs under (its id without the owner). Same as id for modules.
+  localName: string;
+  // 'owner/repo' of a different plugin already using this entry's name, or null.
+  conflict?: string | null;
   webuiInstalled?: boolean;
   webuiVersion?: string | null;
   // Last known answer on whether the installed backend has a newer release (modules only).
@@ -83,12 +90,16 @@ export const registryApi = createApi({
       query: () => ({ url: '/check-updates', method: 'post' }),
       invalidatesTags: ['Catalog'],
     }),
-    addSource: builder.mutation<{ status: string }, { url: string; name?: string }>({
+    addSource: builder.mutation<{ status: string }, { url: string; name?: string; token?: string }>({
       query: (body) => ({ url: '/sources', method: 'post', body }),
       invalidatesTags: ['Catalog'],
     }),
     removeSource: builder.mutation<{ status: string }, { id: string }>({
       query: (body) => ({ url: '/sources/remove', method: 'post', body }),
+      invalidatesTags: ['Catalog'],
+    }),
+    setSourceToken: builder.mutation<{ status: string }, { id: string; token: string | null }>({
+      query: (body) => ({ url: '/sources/token', method: 'post', body }),
       invalidatesTags: ['Catalog'],
     }),
     setSourceEnabled: builder.mutation<{ status: string }, { id: string; enabled: boolean }>({
@@ -120,6 +131,7 @@ export const {
   useAddSourceMutation,
   useRemoveSourceMutation,
   useSetSourceEnabledMutation,
+  useSetSourceTokenMutation,
   useInstallEntryMutation,
   useUninstallEntryMutation,
   useRestartSpooderMutation,

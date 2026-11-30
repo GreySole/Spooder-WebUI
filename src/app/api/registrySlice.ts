@@ -31,6 +31,8 @@ export interface CatalogEntry {
   installed: boolean;
   // The folder name a plugin installs under (its id without the owner). Same as id for modules.
   localName: string;
+  // What an installed plugin declares it needs from connected services.
+  permissions?: { [provider: string]: { scope: string; account: string; reason: string }[] };
   // 'owner/repo' of a different plugin already using this entry's name, or null.
   conflict?: string | null;
   webuiInstalled?: boolean;

@@ -152,6 +152,12 @@ export default function EntryDetails({
           Remove it to install this one.
         </TypeFace>
       )}
+      {Object.entries(entry.permissions ?? {}).map(([provider, list]) => (
+        <TypeFace key={provider} fontSize='medium'>
+          Needs {provider} permissions:{' '}
+          {list.map((p) => `${p.reason || p.scope} (${p.scope})`).join(', ')}
+        </TypeFace>
+      ))}
       {action.note && <TypeFace fontSize='medium'>{action.note}</TypeFace>}
 
       {entry.installed && entry.update?.installedVersion && (

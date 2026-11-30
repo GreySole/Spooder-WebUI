@@ -10,12 +10,24 @@ export interface PluginPublicInfo {
   utilityUrl: string;
 }
 
+export interface MissingPermission {
+  provider: string;
+  account: string;
+  scope: string;
+  neededBy: string;
+  reason: string;
+}
+
 export const pluginApi = createApi({
   reducerPath: 'pluginApi',
   baseQuery: fetchBaseQuery({ baseUrl: window.location.origin + '/plugin' }),
   endpoints: (builder) => ({
     getPlugins: builder.query<PluginsObject, null>({
       query: () => '/get_list',
+    }),
+    // The argument only keys the cache: pass something that changes when the plugins do.
+    getMissingPermissions: builder.query<{ missing: MissingPermission[] }, string>({
+      query: () => '/get_missing_permissions',
     }),
     getPluginSettings: builder.query<PluginsObject, string>({
       query: (pluginName: string) => '/get_plugin_settings?plugin=' + pluginName,
@@ -213,6 +225,7 @@ export const {
   useGetPluginPublicQuery,
   useExportPluginMutation,
   useGetPluginsQuery,
+  useGetMissingPermissionsQuery,
   useGetPluginSettingsQuery,
   useGetPluginSettingsFormQuery,
   useGetPluginEventsFormQuery,

@@ -10,6 +10,7 @@ import InstallPluginModal from './pluginTab/input/InstallPluginModal';
 import CreatePluginFormContextProvider from './pluginTab/context/CreatePluginFormContext';
 import ExportPluginModal from './pluginTab/input/ExportPluginModal';
 import StoreModal from '../common/store/StoreModal';
+import MissingPermissions from './pluginTab/MissingPermissions';
 
 export default function PluginTab() {
   const [createPluginOpen, setCreatePluginOpen] = useState(false);
@@ -24,6 +25,7 @@ export default function PluginTab() {
       <PluginStoreModals isOpen={storeOpen} onClose={() => setStoreOpen(false)} />
       <ExportPluginModal />
       <Box flexFlow='column' width='100%' marginBottom='var(--footer-height)'>
+        <MissingPermissions />
         <PluginList />
       </Box>
       <Footer showFooter>
